@@ -1,4 +1,5 @@
 import os
+import json
 from pathlib import Path
 from typing import Dict, Any
 
@@ -84,3 +85,74 @@ def predict_proba_from_raw(raw: Dict[str, Any]) -> float:
     # 预测
     y_prob = model.predict(model_inputs, verbose=0)
     return float(y_prob[0, 0])
+
+
+# -----------------------
+# Monitoring / Logging
+# -----------------------
+
+# 日志目录与文件，统一放在项目根下的 monitoring/logs 下
+LOG_DIR = BASE_DIR / "logs"
+LOG_FILE = LOG_DIR / "online_shoppers_predictions.jsonl"
+
+
+def log_prediction_record(record: Dict[str, Any]) -> None:
+    """
+    将单条预测记录以 JSON 行格式追加到日志文件中。
+
+    record 需要是可 JSON 序列化的字典。
+    """
+    os.makedirs(LOG_DIR, exist_ok=True)
+    with LOG_FILE.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(record, ensure_ascii=False) + "\n")
+
+
+def predict_with_logging_from_raw(
+    raw: Dict[str, Any],
+    threshold: float,
+    model_version: str = "v1.0.0",
+) -> Dict[str, Any]:
+    """
+    一站式：原始字段 -> 预测 -> 记录监控日志。
+
+    返回的字典可以直接给 FastAPI 使用。
+    """
+    import time
+    from datetime import datetime, timezone
+    import uuid
+
+    start_time = time.time()
+
+    # 使用已有的概率预测函数，保持逻辑单一
+    proba = predict_proba_from_raw(raw)
+    label = int(proba >= threshold)
+
+    latency_ms = (time.time() - start_time) * 1000.0
+    request_id = str(uuid.uuid4())
+    timestamp = datetime.now(timezone.utc).isoformat()
+
+    record: Dict[str, Any] = {
+        "timestamp": timestamp,
+        "request_id": request_id,
+        "model_version": model_version,
+        "features_raw": raw,       # 原始特征，方便做 data drift / quality 分析
+        "threshold": threshold,
+        "label": label,
+        "probability": proba,
+        "latency_ms": latency_ms,
+        # "true_label": None,      # 将来可以在离线阶段补充真实标签
+    }
+
+    # 写日志，用于后续 Evidently / whylogs 做监控
+    log_prediction_record(record)
+
+    # 同时返回给上层（FastAPI）
+    return {
+        "request_id": request_id,
+        "timestamp": timestamp,
+        "model_version": model_version,
+        "label": label,
+        "probability": proba,
+        "threshold": threshold,
+        "latency_ms": latency_ms,
+    }
