@@ -92,7 +92,7 @@ def predict_proba_from_raw(raw: Dict[str, Any]) -> float:
 # -----------------------
 
 # 日志目录与文件，统一放在项目根下的 monitoring/logs 下
-LOG_DIR = BASE_DIR / "logs"
+LOG_DIR = BASE_DIR / "monitoring" / "logs"
 LOG_FILE = LOG_DIR / "online_shoppers_predictions.jsonl"
 
 
