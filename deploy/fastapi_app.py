@@ -1,30 +1,42 @@
 # deploy/fastapi_app.py
 
-from typing import Dict, Any
-import os
+from typing import Optional
 
 from fastapi import FastAPI
-from contextlib import asynccontextmanager
-from deploy.utils import predict_with_logging_from_raw, load_model # 注意：deploy.utils
+from pydantic import BaseModel
 
-MODEL_VERSION = os.getenv("MODEL_VERSION", "v1.0.0")
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    # ======= Startup =======
-    load_model()
-    print("[INFO] Model loaded at startup.")
-    yield
-    # ======= Shutdown =======
-    print("[INFO] FastAPI shutdown.")
+from deploy.utils import predict_and_log
 
 
 app = FastAPI(
     title="Online Shoppers Intention API",
     description="Predict purchase intention from raw session features.",
     version="1.0.0",
-    lifespan=lifespan
 )
+
+
+class OnlineShoppersInput(BaseModel):
+    Administrative: float
+    Administrative_Duration: float
+    Informational: float
+    Informational_Duration: float
+    ProductRelated: float
+    ProductRelated_Duration: float
+    BounceRates: float
+    ExitRates: float
+    PageValues: float
+    SpecialDay: float
+    Month: str
+    # 这几个在模型里当成数值特征用，但这里仍可以接收字符串 "2" / "3"
+    OperatingSystems: str
+    Browser: str
+    Region: str
+    TrafficType: str
+    VisitorType: str
+    Weekend: bool
+
+    # 可选：真实标签（0/1），用于性能监控
+    y_true: Optional[int] = None
 
 
 @app.get("/")
@@ -33,22 +45,16 @@ def root():
 
 
 @app.post("/predict")
-def predict(body: dict):
-    raw = dict(body)
-    threshold = float(raw.pop("threshold", 0.5))
+def predict(body: OnlineShoppersInput):
+    """
+    - 从 Swagger UI 接收一条记录（特征 + 可选 y_true）
+    - 调用 utils.predict_and_log 进行预测并写 jsonl 日志
+    - 返回预测结果（概率 / 标签 / request_id / latency 等）
+    """
+    data = body.model_dump()
+    y_true = data.pop("y_true", None)  # 从 body 中拿出标签，其余都是特征
 
-    result = predict_with_logging_from_raw(
-        raw=raw,
-        threshold=threshold,
-        model_version=MODEL_VERSION,
-    )
+    result = predict_and_log(data, y_true=y_true)
 
-    return {
-        "probability": result["probability"],
-        "label": result["label"],
-        "threshold": result["threshold"],
-        "request_id": result["request_id"],
-        "latency_ms": result["latency_ms"],
-        "model_version": result["model_version"],
-        "timestamp": result["timestamp"],
-    }
+    # 直接把 utils 返回的结果转发给前端
+    return result

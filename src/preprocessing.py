@@ -298,5 +298,6 @@ def prepare_data(
         "num_cols": num_cols,
         "cat_cols": cat_cols,
         "X_train_df": X_train_df,
+        "X_test_df": X_test_df,
         "class_weight": class_weight,
     }
