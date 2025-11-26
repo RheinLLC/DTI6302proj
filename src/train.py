@@ -103,7 +103,7 @@ def main():
     save_dir = os.path.join(
         "models",
         "saved_model",
-        "online_shoppers_emb",
+        "online_shoppers_emb.keras",
     )
     os.makedirs(
         os.path.dirname(save_dir),
