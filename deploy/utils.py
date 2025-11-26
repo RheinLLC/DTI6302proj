@@ -37,6 +37,7 @@ _model: Optional[tf.keras.Model] = None
 # 模型加载
 # -----------------------
 
+
 def load_model() -> tf.keras.Model:
     """
     懒加载 Keras 模型，并做一次全局缓存。
@@ -53,6 +54,7 @@ def load_model() -> tf.keras.Model:
 # -----------------------
 # 原始输入 → 模型输入
 # -----------------------
+
 
 def build_model_inputs(raw: Dict[str, Any]):
     """
@@ -90,9 +92,9 @@ def build_model_inputs(raw: Dict[str, Any]):
     # 3. 构造输入字典（只包含模型真正需要的 keys）
     inputs = {
         "num_inputs": num_inputs_tensor,
-        "Month_inp":       to_tf_str(raw["Month"]),
+        "Month_inp": to_tf_str(raw["Month"]),
         "VisitorType_inp": to_tf_str(raw["VisitorType"]),
-        "Weekend_inp":     to_tf_str(raw["Weekend"]),
+        "Weekend_inp": to_tf_str(raw["Weekend"]),
     }
 
     return inputs
@@ -101,6 +103,7 @@ def build_model_inputs(raw: Dict[str, Any]):
 # -----------------------
 # 日志记录函数
 # -----------------------
+
 
 def log_prediction_record(record: Dict[str, Any]) -> None:
     """
@@ -114,6 +117,7 @@ def log_prediction_record(record: Dict[str, Any]) -> None:
 # -----------------------
 # 预测 + logging（供 FastAPI 调用）
 # -----------------------
+
 
 def predict_and_log(
     raw: Dict[str, Any],
@@ -179,6 +183,7 @@ def predict_and_log(
 # -----------------------
 # 保留原来的“只返回概率”的接口（不 logging）
 # -----------------------
+
 
 def predict_proba_from_raw(raw: Dict[str, Any]) -> float:
     """

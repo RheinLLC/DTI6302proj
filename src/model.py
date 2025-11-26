@@ -20,17 +20,11 @@ def build_tabular_model(
     """
 
     # === 1. 数值输入 + Normalization ===
-    num_inp = layers.Input(
-        shape=(len(num_cols),), name="num_inputs"
-    )
+    num_inp = layers.Input(shape=(len(num_cols),), name="num_inputs")
 
-    normalizer = layers.Normalization(
-        axis=-1, name="num_normalizer"
-    )
+    normalizer = layers.Normalization(axis=-1, name="num_normalizer")
     # 只用训练集来 adapt，避免数据泄漏
-    normalizer.adapt(
-        X_train_df[num_cols].to_numpy(dtype=np.float32)
-    )
+    normalizer.adapt(X_train_df[num_cols].to_numpy(dtype=np.float32))
     x_num = normalizer(num_inp)
 
     # === 2. 类别输入：StringLookup + Embedding ===
@@ -49,12 +43,7 @@ def build_tabular_model(
             output_mode="int",
             name=f"{col}_lookup",
         )
-        lookup.adapt(
-            X_train_df[col]
-            .astype("string")
-            .fillna("NA")
-            .to_numpy()
-        )
+        lookup.adapt(X_train_df[col].astype("string").fillna("NA").to_numpy())
         vocab_size = lookup.vocabulary_size()
 
         # 简单的 Embedding 维度规则
@@ -76,19 +65,13 @@ def build_tabular_model(
         cat_embs.append(emb)
 
     # === 3. 拼接所有特征 ===
-    x = layers.Concatenate(name="concat_all")(
-        [x_num] + cat_embs
-    )
+    x = layers.Concatenate(name="concat_all")([x_num] + cat_embs)
     x = layers.BatchNormalization(name="bn_concat")(x)
 
     # === 4. MLP Head ===
-    x = layers.Dense(
-        128, activation="relu", name="dense_1"
-    )(x)
+    x = layers.Dense(128, activation="relu", name="dense_1")(x)
     x = layers.Dropout(0.3, name="dropout_1")(x)
-    x = layers.Dense(
-        64, activation="relu", name="dense_2"
-    )(x)
+    x = layers.Dense(64, activation="relu", name="dense_2")(x)
     out = layers.Dense(
         1,
         activation="sigmoid",
@@ -107,9 +90,7 @@ def build_tabular_model(
         loss="binary_crossentropy",
         metrics=[
             "accuracy",
-            tf.keras.metrics.AUC(
-                name="AUC"
-            ),
+            tf.keras.metrics.AUC(name="AUC"),
         ],
     )
 

@@ -32,12 +32,8 @@ def main():
     class_weight = data["class_weight"]
 
     # 转成 Tensor（标签）
-    y_train_tf = tf.convert_to_tensor(
-        y_train, dtype=tf.float32
-    )
-    y_val_tf = tf.convert_to_tensor(
-        y_val, dtype=tf.float32
-    )
+    y_train_tf = tf.convert_to_tensor(y_train, dtype=tf.float32)
+    y_val_tf = tf.convert_to_tensor(y_val, dtype=tf.float32)
 
     # === 2. 构建模型 ===
     model = build_tabular_model(
@@ -51,10 +47,7 @@ def main():
     log_dir = os.path.join(
         "logs",
         "fit",
-        "exp_online_shoppers_"
-        + datetime.datetime.now().strftime(
-            "%Y%m%d-%H%M%S"
-        ),
+        "exp_online_shoppers_" + datetime.datetime.now().strftime("%Y%m%d-%H%M%S"),
     )
     os.makedirs(log_dir, exist_ok=True)
 
@@ -90,13 +83,10 @@ def main():
     )
 
     # === 5. 在测试集上评估 ===
-    eval_results = model.evaluate(
-        test_inputs, y_test, verbose=0
-    )
+    eval_results = model.evaluate(test_inputs, y_test, verbose=0)
     test_loss, test_acc, test_auc = eval_results
     print(
-        f"[Test] Loss: {test_loss:.4f} | "
-        f"Acc: {test_acc:.4f} | AUC: {test_auc:.4f}"
+        f"[Test] Loss: {test_loss:.4f} | " f"Acc: {test_acc:.4f} | AUC: {test_auc:.4f}"
     )
 
     # === 6. 保存 SavedModel ===

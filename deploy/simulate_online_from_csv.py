@@ -6,8 +6,8 @@ from sklearn.model_selection import train_test_split
 from deploy.utils import predict_and_log
 
 # ====== 路径配置（基于当前文件自动推根目录） ======
-THIS_DIR = Path(__file__).resolve().parent          # deploy/
-BASE_DIR = THIS_DIR.parent                          # 项目根目录 DTI6302proj/
+THIS_DIR = Path(__file__).resolve().parent  # deploy/
+BASE_DIR = THIS_DIR.parent  # 项目根目录 DTI6302proj/
 
 CSV_PATH = BASE_DIR / "monitoring" / "baseline" / "test_for_online_simulation.csv"
 OUTPUT_REST_40 = BASE_DIR / "monitoring" / "baseline" / "test_remaining_40.csv"
@@ -16,6 +16,7 @@ LABEL_COL = "y_true"
 DROP_COLS = ["TotalPages", "TotalDuration", "DurationPerPage"]
 RANDOM_STATE = 42
 # ===================================================
+
 
 def main():
     # 1. 读取 CSV
@@ -51,6 +52,7 @@ def main():
         record = predict_and_log(row_dict, y_true=y_true)
 
         print(f"[{idx}] prob={record['probability']:.4f}, label={record['label']}")
+
 
 if __name__ == "__main__":
     main()

@@ -99,8 +99,14 @@ def load_current() -> pd.DataFrame:
 # 3. 统一特征类型（数值/类别）
 def cast_feature_dtypes(reference: pd.DataFrame, current: pd.DataFrame):
     # 只在两边都存在的特征上做类型转换
-    common_num = [c for c in NUMERIC_FEATURES if c in reference.columns and c in current.columns]
-    common_cat = [c for c in CATEGORICAL_FEATURES if c in reference.columns and c in current.columns]
+    common_num = [
+        c for c in NUMERIC_FEATURES if c in reference.columns and c in current.columns
+    ]
+    common_cat = [
+        c
+        for c in CATEGORICAL_FEATURES
+        if c in reference.columns and c in current.columns
+    ]
 
     for df in (reference, current):
         for col in common_num:
@@ -133,7 +139,7 @@ def build_report() -> Report:
     report = Report(
         metrics=[
             ClassificationPreset(),  # 性能指标：AUC, Accuracy, Precision/Recall, ROC 等
-            DataDriftPreset(),       # 特征分布漂移（可选）
+            DataDriftPreset(),  # 特征分布漂移（可选）
         ]
     )
     return report
@@ -162,7 +168,9 @@ def need_retrain(report_dict: Dict[str, Any], auc_threshold: float = 0.80) -> bo
             if auc is not None:
                 print(f"[MONITOR] Current AUC = {auc:.3f}")
                 if auc < auc_threshold:
-                    print(f"[MONITOR] AUC below threshold {auc_threshold:.2f}, mark for retrain.")
+                    print(
+                        f"[MONITOR] AUC below threshold {auc_threshold:.2f}, mark for retrain."
+                    )
                     need = True
 
             if acc is not None:
@@ -239,6 +247,7 @@ def main() -> None:
             print("[MONITOR] Need retrain = False")
     except Exception as e:
         print(f"[WARN] Failed to build retrain decision from report: {e}")
+
 
 if __name__ == "__main__":
     main()

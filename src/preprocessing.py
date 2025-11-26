@@ -72,8 +72,8 @@ def compute_derived_features(row):
     prod = float(row["ProductRelated"])
 
     admin_dur = float(row["Administrative_Duration"])
-    info_dur  = float(row["Informational_Duration"])
-    prod_dur  = float(row["ProductRelated_Duration"])
+    info_dur = float(row["Informational_Duration"])
+    prod_dur = float(row["ProductRelated_Duration"])
 
     total_pages = admin + info + prod
     total_duration = admin_dur + info_dur + prod_dur
@@ -88,9 +88,7 @@ def add_derived_features(df: pd.DataFrame) -> pd.DataFrame:
     """
     df = df.copy()
 
-    df["TotalPages"] = (
-        df["Administrative"] + df["Informational"] + df["ProductRelated"]
-    )
+    df["TotalPages"] = df["Administrative"] + df["Informational"] + df["ProductRelated"]
 
     df["TotalDuration"] = (
         df["Administrative_Duration"]
@@ -101,7 +99,6 @@ def add_derived_features(df: pd.DataFrame) -> pd.DataFrame:
     df["DurationPerPage"] = df["TotalDuration"] / (df["TotalPages"] + 1e-3)
 
     return df
-
 
 
 def handle_missing_and_outliers(
@@ -192,13 +189,7 @@ def build_tf_input_dict(
 
     # 类别特征
     for col in cat_cols:
-        arr = (
-            X_df[col]
-            .astype("string")
-            .fillna("NA")
-            .to_numpy()
-            .reshape(-1, 1)
-        )
+        arr = X_df[col].astype("string").fillna("NA").to_numpy().reshape(-1, 1)
         inputs[f"{col}_inp"] = tf.convert_to_tensor(arr, dtype=tf.string)
 
     return inputs
@@ -248,9 +239,7 @@ def prepare_data(
     cat_cols = X_all.select_dtypes(
         include=["object", "bool", "string"]
     ).columns.tolist()
-    num_cols = X_all.select_dtypes(
-        include=["int64", "float64"]
-    ).columns.tolist()
+    num_cols = X_all.select_dtypes(include=["int64", "float64"]).columns.tolist()
 
     # 把新加的 TotalPages / TotalDuration / DurationPerPage 也视为数值列
     for extra_col in ["TotalPages", "TotalDuration", "DurationPerPage"]:
@@ -278,9 +267,7 @@ def prepare_data(
 
     # 计算 class_weight，减缓类不平衡问题
     classes = np.array([0, 1])
-    cw = compute_class_weight(
-        class_weight="balanced", classes=classes, y=y_train
-    )
+    cw = compute_class_weight(class_weight="balanced", classes=classes, y=y_train)
     class_weight = {0: cw[0], 1: cw[1]}
 
     # 构造 dict-of-tensors
