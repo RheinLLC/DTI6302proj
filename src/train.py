@@ -1,17 +1,13 @@
 # src/train.py
-import os
 import datetime
+import os
 
-import numpy as np
 import tensorflow as tf
-from tensorflow.keras.callbacks import (
-    TensorBoard,
-    EarlyStopping,
-    ReduceLROnPlateau,
-)
+from tensorflow.keras.callbacks import (EarlyStopping, ReduceLROnPlateau,
+                                        TensorBoard)
 
-from src.preprocessing import prepare_data
 from src.model import build_tabular_model
+from src.preprocessing import prepare_data
 
 
 def main():
@@ -71,7 +67,7 @@ def main():
     )
 
     # === 4. 训练模型 ===
-    history = model.fit(
+    model.fit(
         train_inputs,
         y_train_tf,
         epochs=30,

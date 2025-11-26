@@ -1,7 +1,7 @@
-import os
+# monitoring/check_and_retrain.py
+import subprocess
 import sys
 from pathlib import Path
-import subprocess
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 TRIGGER_FLAG = BASE_DIR / "monitoring" / "trigger" / "need_retrain.flag"

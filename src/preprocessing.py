@@ -1,13 +1,12 @@
 # src/preprocessing.py
 import os
-from typing import Dict, List, Tuple
+from typing import Dict, List
 
 import numpy as np
 import pandas as pd
 import tensorflow as tf
 from sklearn.model_selection import train_test_split
 from sklearn.utils.class_weight import compute_class_weight
-
 
 # 原始 CSV 路径默认放在 data/ 目录
 DEFAULT_DATA_PATH = os.path.join("data", "online_shoppers_intention.csv")

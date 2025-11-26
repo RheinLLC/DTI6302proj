@@ -1,14 +1,12 @@
 # monitoring/performance_monitor.py
 
-import sys
 import json
 from pathlib import Path
-from typing import List, Dict, Any
-import pandas as pd
+from typing import Any, Dict, List
 
-from evidently import Report, DataDefinition, Dataset, BinaryClassification
+import pandas as pd
+from evidently import BinaryClassification, DataDefinition, Dataset, Report
 from evidently.presets import ClassificationPreset, DataDriftPreset
-from evidently.metrics import *
 
 # 路径配置
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -169,7 +167,8 @@ def need_retrain(report_dict: Dict[str, Any], auc_threshold: float = 0.80) -> bo
                 print(f"[MONITOR] Current AUC = {auc:.3f}")
                 if auc < auc_threshold:
                     print(
-                        f"[MONITOR] AUC below threshold {auc_threshold:.2f}, mark for retrain."
+                        f"[MONITOR] AUC below threshold {auc_threshold:.2f},"
+                        "mark for retrain."
                     )
                     need = True
 

@@ -1,11 +1,11 @@
 # monitoring/generate_baseline.py
 
-import sys
 from pathlib import Path
-import pandas as pd
-from src.preprocessing import prepare_data
-from deploy.utils import load_model, build_model_inputs
 
+import pandas as pd
+
+from deploy.utils import build_model_inputs, load_model
+from src.preprocessing import prepare_data
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 BASELINE_FILE = BASE_DIR / "monitoring" / "baseline" / "baseline.csv"

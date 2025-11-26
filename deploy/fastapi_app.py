@@ -7,7 +7,6 @@ from pydantic import BaseModel
 
 from deploy.utils import predict_and_log
 
-
 app = FastAPI(
     title="Online Shoppers Intention API",
     description="Predict purchase intention from raw session features.",
