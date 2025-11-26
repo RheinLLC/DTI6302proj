@@ -3,8 +3,7 @@ import datetime
 import os
 
 import tensorflow as tf
-from tensorflow.keras.callbacks import (EarlyStopping, ReduceLROnPlateau,
-                                        TensorBoard)
+from tensorflow.keras.callbacks import EarlyStopping, ReduceLROnPlateau, TensorBoard
 
 from src.model import build_tabular_model
 from src.preprocessing import prepare_data
