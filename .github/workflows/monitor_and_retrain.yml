@@ -1,0 +1,24 @@
+name: Monitor-and-Retrain
+
+on:
+  workflow_dispatch:
+
+jobs:
+  retrain_monitor:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run offline training
+        run: make offline_pipeline
+
+      - name: Run monitoring
+        run: make monitor_cycle
