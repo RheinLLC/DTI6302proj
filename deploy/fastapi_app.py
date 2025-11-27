@@ -46,9 +46,9 @@ def root():
 @app.post("/predict")
 def predict(body: OnlineShoppersInput):
     """
-    - 从 Swagger UI 接收一条记录（特征 + 可选 y_true）
-    - 调用 utils.predict_and_log 进行预测并写 jsonl 日志
-    - 返回预测结果（概率 / 标签 / request_id / latency 等）
+    - Receive a record from Swagger UI
+    - Use utils.predict_and_log to predict and log to jsonl
+    - Return the prediction result
     """
     data = body.model_dump()
     y_true = data.pop("y_true", None)  # 从 body 中拿出标签，其余都是特征
