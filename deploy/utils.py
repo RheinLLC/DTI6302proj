@@ -9,6 +9,8 @@ from typing import Any, Dict, Optional
 
 import tensorflow as tf
 
+from src.preprocessing import compute_derived_features
+
 # -----------------------
 # 路径 & 全局配置
 # -----------------------
@@ -57,41 +59,63 @@ def load_model() -> tf.keras.Model:
 
 def build_model_inputs(raw: Dict[str, Any]):
     """
-    针对已训练模型的特定结构构造输入：
-    - 数值输入 (14维): [10个基础特征] + [OS, Browser, Region, TrafficType] (作为数值)
-    - 类别输入: Month, VisitorType, Weekend
+    Build model inputs consistent with the training pipeline:
+
+    - Numerical input (13 dims): 10 base features +
+      [TotalPages, TotalDuration, DurationPerPage]
+
+    - Categorical inputs: Month, OperatingSystems, Browser,
+      Region, TrafficType, VisitorType, Weekend
     """
-    # 1. 构造 14 维数值向量 (Base 10 + Int Cats 4)
-    # 顺序必须与训练时保持一致
+
+    # 1. 基础数值特征
+    admin = float(raw["Administrative"])
+    admin_dur = float(raw["Administrative_Duration"])
+    info = float(raw["Informational"])
+    info_dur = float(raw["Informational_Duration"])
+    prod = float(raw["ProductRelated"])
+    prod_dur = float(raw["ProductRelated_Duration"])
+    bounce = float(raw["BounceRates"])
+    exit_rate = float(raw["ExitRates"])
+    page_values = float(raw["PageValues"])
+    special_day = float(raw["SpecialDay"])
+
+    # 2. 和训练时一致地计算派生特征
+    # compute_derived_features(row) 接受 dict 或 Series
+    total_pages, total_duration, duration_per_page = compute_derived_features(raw)
+
+    # 3. 数值特征顺序要和 num_cols 一致
     num_values = [
-        float(raw["Administrative"]),
-        float(raw["Administrative_Duration"]),
-        float(raw["Informational"]),
-        float(raw["Informational_Duration"]),
-        float(raw["ProductRelated"]),
-        float(raw["ProductRelated_Duration"]),
-        float(raw["BounceRates"]),
-        float(raw["ExitRates"]),
-        float(raw["PageValues"]),
-        float(raw["SpecialDay"]),
-        # 以下 4 个在你的模型里被当成数值特征
-        float(raw["OperatingSystems"]),
-        float(raw["Browser"]),
-        float(raw["Region"]),
-        float(raw["TrafficType"]),
+        admin,
+        admin_dur,
+        info,
+        info_dur,
+        prod,
+        prod_dur,
+        bounce,
+        exit_rate,
+        page_values,
+        special_day,
+        total_pages,
+        total_duration,
+        duration_per_page,
     ]
 
-    # 转为 Tensor, Shape: (1, 14)
+    # (1, 13)
     num_inputs_tensor = tf.convert_to_tensor([num_values], dtype=tf.float32)
 
-    # 2. 辅助函数：字符串转 Tensor
+    # 4. 辅助函数：转成 string Tensor
     def to_tf_str(val):
         return tf.convert_to_tensor([[str(val)]], dtype=tf.string)
 
-    # 3. 构造输入字典（只包含模型真正需要的 keys）
+    # 5. 构造输入字典，key 名必须和模型 Input 对齐
     inputs = {
         "num_inputs": num_inputs_tensor,
         "Month_inp": to_tf_str(raw["Month"]),
+        "OperatingSystems_inp": to_tf_str(raw["OperatingSystems"]),
+        "Browser_inp": to_tf_str(raw["Browser"]),
+        "Region_inp": to_tf_str(raw["Region"]),
+        "TrafficType_inp": to_tf_str(raw["TrafficType"]),
         "VisitorType_inp": to_tf_str(raw["VisitorType"]),
         "Weekend_inp": to_tf_str(raw["Weekend"]),
     }
