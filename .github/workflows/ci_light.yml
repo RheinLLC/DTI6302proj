@@ -20,7 +20,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install -r requirements.txt
+          pip install pytest httpx pandas numpy tensorflow fastapi uvicorn
           pip install black isort flake8 pytest pre-commit
 
       # 保留你原来的 import sanity check
