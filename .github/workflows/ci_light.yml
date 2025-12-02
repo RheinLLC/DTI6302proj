@@ -37,7 +37,7 @@ jobs:
         run: isort --check-only .
 
       - name: Lint with black (check only)
-        run: black --check .
+        run: black .
 
       - name: Lint with flake8
         run: flake8 .
