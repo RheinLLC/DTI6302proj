@@ -13,9 +13,9 @@ project_root = os.path.abspath(os.path.join(current_dir, ".."))
 sys.path.append(project_root)
 
 # 导入你的模块
-from src.preprocessing import add_derived_features
+# noqa: E402 告诉 flake8：这行导入不在文件开头是故意的，别报错！
+from src.preprocessing import add_derived_features  # noqa: E402
 
-# 注意：在导入 app 之前，我们稍后会 mock 掉模型加载的部分
 
 # === 1. Unit Test (测试预处理逻辑) ===
 def test_add_derived_features():
@@ -34,9 +34,7 @@ def test_add_derived_features():
     print("✅ Unit Test Passed")
 
 
-# === 2. Integration Test (测试部署 API) ===
-# 关键点：这里用了 @patch，它会拦截 'deploy.utils.load_model' 这个函数
-# 意思是：当 API 试图加载模型时，不要真的去读文件，而是用我给你的这个“假替身”
+# === 2. Integration Test (测试部署 API - Mock 版) ===
 @patch("deploy.utils.load_model")
 def test_api_deployment_logic(mock_load_model):
     # 1. 制造一个“假模型”
@@ -47,8 +45,8 @@ def test_api_deployment_logic(mock_load_model):
     # 2. 把假模型安装上去
     mock_load_model.return_value = fake_model
 
-    # 3. 现在才导入 app，确保它用到的是假模型
-    from deploy.fastapi_app import app
+    # 3. 现在才导入 app (放在这里是为了确保 mock 生效)
+    from deploy.fastapi_app import app  # noqa: E402
 
     client = TestClient(app)
 
@@ -73,24 +71,23 @@ def test_api_deployment_logic(mock_load_model):
         "Weekend": True,
     }
 
-    # 5. 发送请求 (真的在测你的 API 代码！)
+    # 5. 发送请求
     response = client.post("/predict", json=payload)
 
-    # 6. 验证 Deployment 逻辑是否正确
-    # 如果你的 API 代码写的对，状态码必须是 200
+    # 6. 验证结果
     assert response.status_code == 200, f"API Failed with {response.text}"
 
-    # 验证返回格式是否符合预期
     data = response.json()
     assert "label" in data
     assert "probability" in data
-    assert data["probability"] == pytest.approx(0.88, abs=1e-4)  # 验证结果是否透传
+
+    # 允许浮点数误差
+    assert data["probability"] == pytest.approx(0.88, abs=1e-4)
 
     print("✅ Integration Test Passed: Deployment API logic is working!")
 
 
 if __name__ == "__main__":
-    # 本地跑的时候，如果不装 pytest，手动跑这个
     try:
         test_add_derived_features()
         print("Run 'pytest' to execute the integration test with mocks.")
