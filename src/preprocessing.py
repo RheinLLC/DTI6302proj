@@ -149,11 +149,7 @@ def split_train_val_test(
     """
     # 先整体 train/test 划分
     X_train_full, X_test, y_train_full, y_test = train_test_split(
-        X,
-        y,
-        test_size=test_size,
-        random_state=random_state,
-        stratify=y,
+        X, y, test_size=test_size, random_state=random_state, stratify=y,
     )
 
     # 再从 train_full 中划出 val
@@ -249,19 +245,8 @@ def prepare_data(
     X_all = handle_missing_and_outliers(X_all, num_cols, cat_cols)
 
     # 划分 train / val / test
-    (
-        X_train_df,
-        X_val_df,
-        X_test_df,
-        y_train,
-        y_val,
-        y_test,
-    ) = split_train_val_test(
-        X_all,
-        y_all,
-        test_size=test_size,
-        val_size=val_size,
-        random_state=random_state,
+    (X_train_df, X_val_df, X_test_df, y_train, y_val, y_test,) = split_train_val_test(
+        X_all, y_all, test_size=test_size, val_size=val_size, random_state=random_state,
     )
 
     # 计算 class_weight，减缓类不平衡问题

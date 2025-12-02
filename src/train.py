@@ -32,9 +32,7 @@ def main():
 
     # === 2. 构建模型 ===
     model = build_tabular_model(
-        num_cols=num_cols,
-        cat_cols=cat_cols,
-        X_train_df=X_train_df,
+        num_cols=num_cols, cat_cols=cat_cols, X_train_df=X_train_df,
     )
     model.summary()
 
@@ -46,23 +44,12 @@ def main():
     )
     os.makedirs(log_dir, exist_ok=True)
 
-    tb_cb = TensorBoard(
-        log_dir=log_dir,
-        histogram_freq=1,
-    )
+    tb_cb = TensorBoard(log_dir=log_dir, histogram_freq=1,)
     es_cb = EarlyStopping(
-        monitor="val_AUC",
-        mode="max",
-        patience=5,
-        restore_best_weights=True,
-        verbose=1,
+        monitor="val_AUC", mode="max", patience=5, restore_best_weights=True, verbose=1,
     )
     rlr_cb = ReduceLROnPlateau(
-        monitor="val_loss",
-        factor=0.5,
-        patience=3,
-        min_lr=1e-5,
-        verbose=1,
+        monitor="val_loss", factor=0.5, patience=3, min_lr=1e-5, verbose=1,
     )
 
     # === 4. 训练模型 ===
@@ -85,14 +72,9 @@ def main():
     )
 
     # === 6. 保存 SavedModel ===
-    save_dir = os.path.join(
-        "models",
-        "saved_model",
-        "online_shoppers_emb.keras",
-    )
+    save_dir = os.path.join("models", "saved_model", "online_shoppers_emb.keras",)
     os.makedirs(
-        os.path.dirname(save_dir),
-        exist_ok=True,
+        os.path.dirname(save_dir), exist_ok=True,
     )
     model.save(save_dir)
     print(f"SavedModel saved to: {save_dir}")

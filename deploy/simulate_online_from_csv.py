@@ -29,10 +29,7 @@ def main():
 
     # 3. 分割 60%（用于模拟在线预测） + 40%（单独保存）
     df_60, df_40 = train_test_split(
-        df,
-        test_size=0.40,
-        random_state=RANDOM_STATE,
-        shuffle=True,
+        df, test_size=0.40, random_state=RANDOM_STATE, shuffle=True,
     )
 
     # 可选：保持列顺序一致
