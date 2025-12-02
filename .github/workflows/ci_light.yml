@@ -34,7 +34,7 @@ jobs:
       # 代码风格检查（即使现在没 tests 也可以跑）
       - name: Lint import order with isort (check only)
         run: isort --check-only .
-              
+
       - name: Lint with black (check only)
         run: black --check .
 
