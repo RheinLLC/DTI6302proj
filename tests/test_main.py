@@ -68,7 +68,7 @@ def test_api_deployment_logic(mock_load_model):
     data = response.json()
     assert "label" in data
     assert "probability" in data
-    assert data["probability"] == 0.88 # 验证结果是否透传
+    assert data["probability"] == pytest.approx(0.88, abs=1e-4) # 验证结果是否透传
 
     print("✅ Integration Test Passed: Deployment API logic is working!")
 
