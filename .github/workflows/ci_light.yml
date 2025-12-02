@@ -20,7 +20,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install pytest httpx pandas numpy tensorflow fastapi uvicorn scikit-learn
+          ppip install pytest httpx pandas numpy tensorflow fastapi uvicorn scikit-learn evidently
           pip install black isort flake8 pytest pre-commit
 
       # 保留你原来的 import sanity check
