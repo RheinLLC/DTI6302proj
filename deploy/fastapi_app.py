@@ -26,7 +26,7 @@ class OnlineShoppersInput(BaseModel):
     PageValues: float
     SpecialDay: float
     Month: str
-    # 这几个在模型里当成数值特征用，但这里仍可以接收字符串 "2" / "3"
+    # These are treated as numerical features in the model, but can be received as strings "2" / "3"
     OperatingSystems: str
     Browser: str
     Region: str
@@ -34,7 +34,7 @@ class OnlineShoppersInput(BaseModel):
     VisitorType: str
     Weekend: bool
 
-    # 可选：真实标签（0/1），用于性能监控
+    # Optional: ground truth label (0/1) for performance monitoring
     y_true: Optional[int] = None
 
 
@@ -51,9 +51,9 @@ def predict(body: OnlineShoppersInput):
     - Return the prediction result
     """
     data = body.model_dump()
-    y_true = data.pop("y_true", None)  # 从 body 中拿出标签，其余都是特征
+    y_true = data.pop("y_true", None)  # Extract label from body, rest are features
 
     result = predict_and_log(data, y_true=y_true)
 
-    # 直接把 utils 返回的结果转发给前端
+    # Directly forward the result from utils to the frontend
     return result

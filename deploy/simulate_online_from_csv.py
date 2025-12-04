@@ -5,9 +5,9 @@ from sklearn.model_selection import train_test_split
 
 from deploy.utils import predict_and_log
 
-# ====== 路径配置（基于当前文件自动推根目录） ======
+# ====== Path configuration (automatically resolve root directory based on current file) ======
 THIS_DIR = Path(__file__).resolve().parent  # deploy/
-BASE_DIR = THIS_DIR.parent  # 项目根目录 DTI6302proj/
+BASE_DIR = THIS_DIR.parent  # Project root directory DTI6302proj/
 
 CSV_PATH = BASE_DIR / "monitoring" / "baseline" / "test_for_online_simulation.csv"
 OUTPUT_REST_40 = BASE_DIR / "monitoring" / "baseline" / "test_remaining_40.csv"
@@ -19,15 +19,15 @@ RANDOM_STATE = 42
 
 
 def main():
-    # 1. 读取 CSV
+    # 1. Read CSV file
     df = pd.read_csv(CSV_PATH)
 
-    # 2. 删除不需要的列
+    # 2. Drop unnecessary columns
     for col in DROP_COLS:
         if col in df.columns:
             df = df.drop(columns=[col])
 
-    # 3. 分割 60%（用于模拟在线预测） + 40%（单独保存）
+    # 3. Split 60% (for simulating online predictions) + 40% (save separately)
     df_60, df_40 = train_test_split(
         df,
         test_size=0.40,
@@ -35,15 +35,15 @@ def main():
         shuffle=True,
     )
 
-    # 可选：保持列顺序一致
+    # Optional: maintain consistent column order
     df_40 = df_40[df.columns]
 
-    # 4. 保存 40% 数据
+    # 4. Save remaining 40% data
     df_40.to_csv(OUTPUT_REST_40, index=False)
-    print(f"已保存剩余 40% 数据到: {OUTPUT_REST_40}")
-    print(f"用于预测的 60% 行数: {len(df_60)}, 剩余数据行数: {len(df_40)}")
+    print(f"Saved remaining 40% data to: {OUTPUT_REST_40}")
+    print(f"Number of rows for prediction (60%): {len(df_60)}, Remaining data rows: {len(df_40)}")
 
-    # 5. 循环对 60% 数据进行在线推理 + logging
+    # 5. Loop through 60% data for online inference + logging
     for idx, row in df_60.iterrows():
         row_dict = row.to_dict()
 
