@@ -25,7 +25,7 @@ MODEL_PATH = MODEL_DIR / "online_shoppers_emb.keras"
 LOG_DIR = BASE_DIR / "monitoring" / "logs"
 LOG_FILE = LOG_DIR / "online_shoppers_predictions.jsonl"
 
-# Model version & threshold: read from environment variables for easy retraining/multi-version support
+# Model version & threshold: read from environment variables for easy retraining/multi-version support # noqa: E501
 MODEL_VERSION = os.getenv("MODEL_VERSION", "v1.0.0")
 DEFAULT_THRESHOLD = float(os.getenv("PREDICTION_THRESHOLD", "0.5"))
 
@@ -148,7 +148,7 @@ def predict_and_log(
 ) -> Dict[str, Any]:
     """
     - Predict on one raw feature using the loaded model
-    - Log to jsonl (including features_raw / y_true / prediction results / latency, etc.)
+    - Log to jsonl (including features_raw / y_true / prediction results / latency, etc.) # noqa: E501
     - Return a response dict to the upper layer (FastAPI can return it directly)
     """
     thr = float(threshold) if threshold is not None else DEFAULT_THRESHOLD

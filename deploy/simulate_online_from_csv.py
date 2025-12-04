@@ -5,7 +5,7 @@ from sklearn.model_selection import train_test_split
 
 from deploy.utils import predict_and_log
 
-# ====== Path configuration (automatically resolve root directory based on current file) ======
+# ====== Path configuration (automatically resolve root directory based on current file) ======# noqa: E501
 THIS_DIR = Path(__file__).resolve().parent  # deploy/
 BASE_DIR = THIS_DIR.parent  # Project root directory DTI6302proj/
 
@@ -41,8 +41,7 @@ def main():
     # 4. Save remaining 40% data
     df_40.to_csv(OUTPUT_REST_40, index=False)
     print(f"Saved remaining 40% data to: {OUTPUT_REST_40}")
-    print(f"Number of rows for prediction (60%): {len(df_60)}, Remaining data rows: {len(df_40)}")
-
+    print(f"Number of rows for prediction (60%): {len(df_60)}, Remaining data rows: {len(df_40)}") # noqa: E501
     # 5. Loop through 60% data for online inference + logging
     for idx, row in df_60.iterrows():
         row_dict = row.to_dict()

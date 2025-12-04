@@ -26,7 +26,7 @@ class OnlineShoppersInput(BaseModel):
     PageValues: float
     SpecialDay: float
     Month: str
-    # These are treated as numerical features in the model, but can be received as strings "2" / "3"
+    # These are treated as numerical features in the model, but can be received as strings "2" / "3"# noqa: E501
     OperatingSystems: str
     Browser: str
     Region: str
