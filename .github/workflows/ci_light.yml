@@ -24,7 +24,6 @@ jobs:
           pip install -r requirements.txt
           pip install black isort flake8 pytest pre-commit
 
-      # 保留你原来的 import sanity check
       - name: Import sanity check
         run: |
           python -c "import src.preprocessing"
@@ -32,7 +31,6 @@ jobs:
           python -c "import deploy.fastapi_app"
           python -c "import monitoring.performance_monitor"
 
-      # 代码风格检查（即使现在没 tests 也可以跑）
       - name: Lint import order with isort (check only)
         run: isort --check-only .
 

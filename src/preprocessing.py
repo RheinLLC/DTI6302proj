@@ -8,13 +8,13 @@ import tensorflow as tf
 from sklearn.model_selection import train_test_split
 from sklearn.utils.class_weight import compute_class_weight
 
-# 原始 CSV 路径默认放在 data/ 目录
+# Original CSV path is by default in data/ directory
 DEFAULT_DATA_PATH = os.path.join("data", "online_shoppers_intention.csv")
 
-# 整数编码但语义是“类别”的列
+# Columns with integer codes but categorical semantics
 INT_CATEGORICAL_COLS = ["OperatingSystems", "Browser", "Region", "TrafficType"]
 
-# 明确为数值列的原始特征（后面会在这基础上扩展衍生特征）
+# Original features that are numerical
 BASE_NUM_COLS = [
     "Administrative",
     "Administrative_Duration",
@@ -30,7 +30,7 @@ BASE_NUM_COLS = [
 
 
 def load_raw_dataset(path: str = DEFAULT_DATA_PATH) -> pd.DataFrame:
-    """读取原始 CSV 数据集。"""
+    """Read the raw CSV dataset into a pandas DataFrame."""
     if not os.path.exists(path):
         raise FileNotFoundError(f"Dataset not found at: {path}")
     df = pd.read_csv(path)
@@ -39,22 +39,22 @@ def load_raw_dataset(path: str = DEFAULT_DATA_PATH) -> pd.DataFrame:
 
 def enforce_schema_and_types(df: pd.DataFrame) -> pd.DataFrame:
     """
-    规范列的类型 & 角色：
-    - 将 INT_CATEGORICAL_COLS 转为 string，作为类别输入
-    - 保证所有类别列为 string，方便后续 StringLookup
+    Enforce schema and types:
+    - Convert INT_CATEGORICAL_COLS to string for categorical inputs
+    - Ensure all categorical columns are cast to string for StringLookup processing
     """
     df = df.copy()
 
-    # 把 int 编码的类别列先转为 string
+    # Convert integer-encoded categorical columns to string first
     for col in INT_CATEGORICAL_COLS:
         if col in df.columns:
             df[col] = df[col].astype("string")
 
-    # 将布尔列也安全转成 string（方便统一处理）
+    # Safely convert boolean columns to string
     for col in df.select_dtypes(include=["bool"]).columns:
         df[col] = df[col].astype("string")
 
-    # 统一把 object 列也视为 string
+    # Treat all object-type columns uniformly as string
     for col in df.select_dtypes(include=["object"]).columns:
         df[col] = df[col].astype("string")
 
@@ -63,8 +63,8 @@ def enforce_schema_and_types(df: pd.DataFrame) -> pd.DataFrame:
 
 def compute_derived_features(row):
     """
-    给单条记录计算与 add_derived_features 相同的派生特征。
-    row 可以是 dict 或 pandas.Series。
+    Compute the same derived features as in add_derived_features for a single record.
+    The row may be a dict or a pandas.Series.
     """
     admin = float(row["Administrative"])
     info = float(row["Informational"])
@@ -83,7 +83,7 @@ def compute_derived_features(row):
 
 def add_derived_features(df: pd.DataFrame) -> pd.DataFrame:
     """
-    批量版本：对 DataFrame 中所有行添加派生特征列。
+    Add derived feature columns to all rows in the DataFrame.
     """
     df = df.copy()
 
@@ -104,23 +104,23 @@ def handle_missing_and_outliers(
     df: pd.DataFrame, num_cols: List[str], cat_cols: List[str]
 ) -> pd.DataFrame:
     """
-    统一处理缺失值和数值异常：
-    - 类别列：缺失填充为 "NA"
-    - 数值列：缺失填充为中位数
-    - Duration 类列：做 99% 分位截断，减小极端值影响
+    Unified handling of missing values and numeric anomalies:
+    - Categorical columns: fill missing values with "NA"
+    - Numerical columns: fill missing values with the median
+    - Duration-type columns: apply 99th-percentile clipping to reduce extreme values
     """
     df = df.copy()
 
-    # 类别列：缺失填充为统一标记
+    # Categorical columns: fill missing values with a unified placeholder
     for col in cat_cols:
         df[col] = df[col].astype("string").fillna("NA")
 
-    # 数值列：缺失填充为中位数
+    # Numerical columns: fill missing values with the median
     for col in num_cols:
         median = df[col].median()
         df[col] = df[col].fillna(median)
 
-    # 对几个 Duration 列进行上截断
+    # Apply upper clipping to several Duration columns
     duration_cols = [
         "Administrative_Duration",
         "Informational_Duration",
@@ -143,17 +143,21 @@ def split_train_val_test(
     random_state: int = 42,
 ):
     """
-    先划分 train/test，再从 train 中划出 val。
-    test_size: 整体中 test 的比例
-    val_size: 期望在 "整体" 中的 val 比例（例如 0.2）
+    First split into train/test, then split val from the train portion.
+    test_size: proportion of the entire dataset used for test
+    val_size: desired proportion of the entire dataset used for validation
     """
-    # 先整体 train/test 划分
+    # First perform the overall train/test split
     X_train_full, X_test, y_train_full, y_test = train_test_split(
-        X, y, test_size=test_size, random_state=random_state, stratify=y,
+        X,
+        y,
+        test_size=test_size,
+        random_state=random_state,
+        stratify=y,
     )
 
-    # 再从 train_full 中划出 val
-    val_size_rel = val_size / (1.0 - test_size)  # 相对 train_full 的比例
+    # Then split val from train_full
+    val_size_rel = val_size / (1.0 - test_size)
     X_train, X_val, y_train, y_val = train_test_split(
         X_train_full,
         y_train_full,
@@ -169,20 +173,20 @@ def build_tf_input_dict(
     X_df: pd.DataFrame, num_cols: List[str], cat_cols: List[str]
 ) -> Dict[str, tf.Tensor]:
     """
-    将 pandas DataFrame 转为 Keras 多输入模型需要的 dict:
+    Convert a DataFrame into the input dict required by a multi-input Keras model:
     {
         "num_inputs": <float32 tensor of shape (N, len(num_cols))>,
         "<cat>_inp":  <string tensor of shape (N, 1)>,
         ...
     }
     """
-    # 数值特征
+    # Numerical features
     num_array = X_df[num_cols].to_numpy(dtype=np.float32)
     inputs = {
         "num_inputs": tf.convert_to_tensor(num_array, dtype=tf.float32),
     }
 
-    # 类别特征
+    # Categorical features
     for col in cat_cols:
         arr = X_df[col].astype("string").fillna("NA").to_numpy().reshape(-1, 1)
         inputs[f"{col}_inp"] = tf.convert_to_tensor(arr, dtype=tf.string)
@@ -197,22 +201,20 @@ def prepare_data(
     random_state: int = 42,
 ):
     """
-    整个自动化数据预处理管道入口：
-    ...
+    Entry point of the entire automated data preprocessing pipeline
     """
     df = load_raw_dataset(path)
 
-    # === 1) 先拆出目标列 Revenue，避免后面类型转换把它搞坏 ===
+    # === 1) Extract the target column Revenue first ===
     if "Revenue" not in df.columns:
         raise KeyError("Expected 'Revenue' column as target")
 
     y_raw = df["Revenue"]
 
-    # 兼容 bool / string / 0/1 三种常见情况
+    # Support common formats: bool / string / 0-1 integers
     if y_raw.dtype == "bool":
         y_all = y_raw.astype(int).to_numpy()
     else:
-        # 比如 "True"/"False" 或 "TRUE"/"FALSE"
         y_all = (
             y_raw.astype("string")
             .str.lower()
@@ -220,41 +222,51 @@ def prepare_data(
             .to_numpy()
         )
 
-    # 特征部分单独拿出来
+    # Separate out the feature portion
     X_all = df.drop(columns=["Revenue"])
 
-    # === 2) 对特征部分做 schema & 类型规范化 ===
+    # === 2) Apply schema and type normalization to the feature set ===
     X_all = enforce_schema_and_types(X_all)
 
-    # === 后面保持不变 ===
-    # 添加派生特征
+    # Add derived features
     X_all = add_derived_features(X_all)
 
-    # 初步区分数值 & 类别列
+    # Initial separation of numerical and categorical columns
     cat_cols = X_all.select_dtypes(
         include=["object", "bool", "string"]
     ).columns.tolist()
     num_cols = X_all.select_dtypes(include=["int64", "float64"]).columns.tolist()
 
-    # 把新加的 TotalPages / TotalDuration / DurationPerPage 也视为数值列
+    # Treat TotalPages / TotalDuration / DurationPerPage as numerical columns
     for extra_col in ["TotalPages", "TotalDuration", "DurationPerPage"]:
         if extra_col in X_all.columns and extra_col not in num_cols:
             num_cols.append(extra_col)
 
-    # 缺失/异常处理
+    # Handle missing values and outliers
     X_all = handle_missing_and_outliers(X_all, num_cols, cat_cols)
 
-    # 划分 train / val / test
-    (X_train_df, X_val_df, X_test_df, y_train, y_val, y_test,) = split_train_val_test(
-        X_all, y_all, test_size=test_size, val_size=val_size, random_state=random_state,
+    # Split into train / val / test sets
+    (
+        X_train_df,
+        X_val_df,
+        X_test_df,
+        y_train,
+        y_val,
+        y_test,
+    ) = split_train_val_test(
+        X_all,
+        y_all,
+        test_size=test_size,
+        val_size=val_size,
+        random_state=random_state,
     )
 
-    # 计算 class_weight，减缓类不平衡问题
+    # Compute class weights to mitigate class imbalance
     classes = np.array([0, 1])
     cw = compute_class_weight(class_weight="balanced", classes=classes, y=y_train)
     class_weight = {0: cw[0], 1: cw[1]}
 
-    # 构造 dict-of-tensors
+    # Build the dict-of-tensors input structure
     train_inputs = build_tf_input_dict(X_train_df, num_cols, cat_cols)
     val_inputs = build_tf_input_dict(X_val_df, num_cols, cat_cols)
     test_inputs = build_tf_input_dict(X_test_df, num_cols, cat_cols)

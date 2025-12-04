@@ -47,11 +47,3 @@ monitor_retrain:
 # 3.3 A full monitoring cycle (monitor + retrain if needed)
 monitor_cycle: monitor_run monitor_retrain
 	@echo "Monitoring cycle (monitor + retrain if needed) finished."
-
-# ================================
-# 4. Demo Full Pipeline
-# ================================
-# Demo: Run offline training once, then perform a monitoring cycle.
-# After this, run `make online_serve` in another terminal to start the API.
-demo_all: offline_pipeline monitor_cycle
-	@echo "Demo pipeline (train + monitor/retrain) ready. Now run 'make online_serve' in another terminal to start API."

@@ -17,7 +17,7 @@ def main():
 
     print("[ALERT] Retrain flag detected! Starting retraining...")
 
-    # 调用训练脚本（等同于终端执行 python src/train.py）
+    # Call the training script
     try:
         subprocess.run([sys.executable, str(TRAIN_SCRIPT)], check=True)
         print("[INFO] Retraining completed successfully.")
@@ -25,7 +25,7 @@ def main():
         print("[ERROR] Retrain script failed:", e)
         return
 
-    # 删除 flag
+    # Remove the flag file
     try:
         TRIGGER_FLAG.unlink()
         print(f"[INFO] Retrain flag removed: {TRIGGER_FLAG}")
