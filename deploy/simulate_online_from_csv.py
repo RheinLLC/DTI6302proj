@@ -41,7 +41,10 @@ def main():
     # 4. Save remaining 40% data
     df_40.to_csv(OUTPUT_REST_40, index=False)
     print(f"Saved remaining 40% data to: {OUTPUT_REST_40}")
-    print(f"Number of rows for prediction (60%): {len(df_60)}, Remaining data rows: {len(df_40)}") # noqa: E501
+    print(
+    f"Number of rows for prediction (60%): {len(df_60)}, "
+    f"Remaining data rows: {len(df_40)}"
+)  # noqa: E501
     # 5. Loop through 60% data for online inference + logging # noqa: E501
     for idx, row in df_60.iterrows():
         row_dict = row.to_dict()
