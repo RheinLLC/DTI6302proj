@@ -55,6 +55,12 @@ curl -X POST http://localhost:8000/predict \
 - Predictions and metadata are appended to `monitoring/logs/online_shoppers_predictions.jsonl`.
 - Environment knobs: `MODEL_VERSION` (metadata) and `PREDICTION_THRESHOLD` (decision threshold).
 
+## Docker
+- Build the image from the repo root: `docker build -t dti6302proj .`.
+- Run the container (FastAPI exposed on `8080`): `docker run --rm -p 8080:8080 dti6302proj`.
+- Override envs if needed: `docker run --rm -p 8080:8080 -e MODEL_VERSION=docker -e PREDICTION_THRESHOLD=0.5 dti6302proj`.
+- To persist logs/reports outside the container, mount the monitoring folder: `docker run --rm -p 8080:8080 -v $PWD/monitoring:/app/monitoring dti6302proj`.
+
 ## Monitoring & retraining loop
 - Generate Evidently report + drift/performance decision: `python -m monitoring.performance_monitor`.
   - Outputs HTML to `monitoring/reports/performance_report.html` and writes `monitoring/trigger/need_retrain.flag` when AUC drops or drift is detected.
